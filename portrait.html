@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Portrait for Afroz ✏️</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;background:radial-gradient(circle at 50% 20%,#3b2a22,#120c0a 70%);color:#fff;
+       font-family:'Poppins',sans-serif;display:flex;flex-direction:column;align-items:center;padding:28px 14px}
+  h1{font-family:'Dancing Script',cursive;font-size:clamp(30px,7vw,52px);color:#ffd9b0;text-shadow:0 2px 12px #000}
+  .sub{font-weight:300;opacity:.75;margin:4px 0 22px;font-size:14px}
+  .frame{position:relative;width:min(92vw,560px);aspect-ratio:3/4;padding:14px;background:#f6efe3;
+         border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 0 10px #6b4a2f,0 0 0 13px #3a2615}
+  canvas{width:100%;height:100%;display:block}
+  .btns{margin-top:30px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .btns a,.btns button{padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);
+       background:rgba(255,255,255,.08);color:#fff;font:13px 'Poppins',sans-serif;cursor:pointer;text-decoration:none}
+  .note{margin-top:16px;font-size:12px;opacity:.5}
+</style>
+</head>
+<body>
+<h1>A Portrait for Afroz</h1>
+<div class="sub">colored pencil sketch · made with Python 🐍✏️</div>
+<div class="frame"><canvas id="c" width="1200" height="1600"></canvas></div>
+<div class="btns">
+  <button id="replay">↻ Draw again</button>
+  <a href="portrait/portrait.jpg" download>⬇ Download</a>
+  <a href="index.html">🌺 Flowers</a>
+</div>
+<div class="note">Source: portrait/portrait.py</div>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const img = new Image();
+img.src = 'portrait/portrait.jpg';
+let start = 0, raf;
+const DURATION = 7000;
+// Reveal the sketch with soft diagonal "pencil sweep" strokes
+function draw(t){
+  if(!start) start = t;
+  const p = Math.min((t - start) / DURATION, 1);
+  ctx.fillStyle = '#f6efe3'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.save();
+  ctx.beginPath();
+  const W = cv.width, H = cv.height, band = 60;
+  const total = Math.ceil((W + H) / band);
+  const shown = p * total;
+  for(let i = 0; i < shown; i++){
+    const d = i * band, w = (i + 1 > shown ? (shown - i) : 1) * band;
+    ctx.moveTo(d, 0); ctx.lineTo(d + w, 0); ctx.lineTo(d + w - H, H); ctx.lineTo(d - H, H); ctx.closePath();
+  }
+  ctx.clip();
+  ctx.drawImage(img, 0, 0, W, H);
+  ctx.restore();
+  if(p < 1) raf = requestAnimationFrame(draw);
+}
+function play(){ cancelAnimationFrame(raf); start = 0; raf = requestAnimationFrame(draw); }
+img.onload = () => { cv.width = img.naturalWidth; cv.height = img.naturalHeight; play(); };
+document.getElementById('replay').onclick = play;
+</script>
+</body>
+</html>
