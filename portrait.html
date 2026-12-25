@@ -1,63 +1,145 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A Portrait for Afroz ✏️</title>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<title>আমার লক্ষী ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Galada&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{min-height:100vh;background:radial-gradient(circle at 50% 20%,#3b2a22,#120c0a 70%);color:#fff;
-       font-family:'Poppins',sans-serif;display:flex;flex-direction:column;align-items:center;padding:28px 14px}
-  h1{font-family:'Dancing Script',cursive;font-size:clamp(30px,7vw,52px);color:#ffd9b0;text-shadow:0 2px 12px #000}
-  .sub{font-weight:300;opacity:.75;margin:4px 0 22px;font-size:14px}
-  .frame{position:relative;width:min(92vw,560px);aspect-ratio:3/4;padding:14px;background:#f6efe3;
-         border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 0 10px #6b4a2f,0 0 0 13px #3a2615}
+  html,body{height:100%;background:#0d0a09;overflow:hidden}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:3vh 3vw}
+  .frame{position:relative;height:min(80vh,calc(94vw * 4 / 3));aspect-ratio:3/4;padding:1.2vh;background:#f6efe3;
+         box-shadow:0 18px 50px rgba(0,0,0,.8),0 0 0 6px #5a3d27,0 0 0 8px #2b1b0f;border-radius:3px}
   canvas{width:100%;height:100%;display:block}
-  .btns{margin-top:30px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  .btns a,.btns button{padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);
-       background:rgba(255,255,255,.08);color:#fff;font:13px 'Poppins',sans-serif;cursor:pointer;text-decoration:none}
-  .note{margin-top:16px;font-size:12px;opacity:.5}
+  #code{position:absolute;inset:1.2vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
+        font:clamp(8px,1.45vh,12px)/1.45 'JetBrains Mono',monospace;color:#9dffb4;white-space:pre;padding:8px;
+        background:linear-gradient(rgba(5,10,7,.55),rgba(5,10,7,.18) 60%,rgba(5,10,7,.05));text-shadow:0 0 3px #000,0 0 6px #000;transition:opacity 2.5s;pointer-events:none}
+  #code .k{color:#ff8fb1}#code .s{color:#ffd47a}#code .c{color:#7d8f86}#code .n{color:#8fd3ff}
+  #code .cur::after{content:'▋';color:#9dffb4;animation:b 1s steps(1) infinite}
+  @keyframes b{50%{opacity:0}}
+  #love{font-family:'Galada',cursive;font-size:clamp(28px,5.5vh,46px);color:#ffd0dc;opacity:0;
+        transition:opacity 3s;text-shadow:0 0 18px rgba(255,80,130,.55)}
 </style>
 </head>
 <body>
-<h1>A Portrait for Afroz</h1>
-<div class="sub">colored pencil sketch · made with Python 🐍✏️</div>
-<div class="frame"><canvas id="c" width="1200" height="1600"></canvas></div>
-<div class="btns">
-  <button id="replay">↻ Draw again</button>
-  <a href="portrait/portrait.jpg" download>⬇ Download</a>
-  <a href="index.html">🌺 Flowers</a>
+<div class="frame">
+  <canvas id="c" width="1200" height="1600"></canvas>
+  <div id="code"></div>
 </div>
-<div class="note">Source: portrait/portrait.py</div>
+<div id="love">আমার লক্ষী ❤️</div>
 <script>
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const codeEl = document.getElementById('code'), love = document.getElementById('love');
+const PAPER = '#f6efe3';
+
+// Python source "typed" before the drawing begins (the real script lives in portrait/portrait.py)
+const INTRO = [
+  '<span class="k">import</span> cv2',
+  '<span class="k">import</span> numpy <span class="k">as</span> np',
+  '',
+  '<span class="k">def</span> <span class="n">color_pencil</span>(img):',
+  '    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)',
+  '    blur = cv2.GaussianBlur(<span class="n">255</span> - gray, (<span class="n">0</span>, <span class="n">0</span>), <span class="n">4</span>)',
+  '    sketch = cv2.divide(gray, <span class="n">255</span> - blur, scale=<span class="n">256</span>)',
+  '    color = cv2.bilateralFilter(img, <span class="n">9</span>, <span class="n">60</span>, <span class="n">60</span>)',
+  '    hatch = pencil_strokes(img.shape, angle=<span class="n">45</span>)',
+  '    <span class="k">return</span> color * hatch * sketch',
+  '',
+  'img = cv2.imread(<span class="s">"lokkhi.jpg"</span>)',
+  'canvas = Paper(width=<span class="n">1200</span>, height=<span class="n">1600</span>)',
+  'pen = ColorPencil(canvas)',
+  '',
+  '<span class="k">for</span> layer <span class="k">in</span> range(<span class="n">8</span>):',
+  '    <span class="k">for</span> (x, y) <span class="k">in</span> canvas.points(layer):',
+  '        pen.stroke(x, y, rgb=img[y, x])',
+  '',
+];
+
 const img = new Image();
 img.src = 'portrait/portrait.jpg';
-let start = 0, raf;
-const DURATION = 7000;
-// Reveal the sketch with soft diagonal "pencil sweep" strokes
-function draw(t){
-  if(!start) start = t;
-  const p = Math.min((t - start) / DURATION, 1);
-  ctx.fillStyle = '#f6efe3'; ctx.fillRect(0,0,cv.width,cv.height);
-  ctx.save();
-  ctx.beginPath();
-  const W = cv.width, H = cv.height, band = 60;
-  const total = Math.ceil((W + H) / band);
-  const shown = p * total;
-  for(let i = 0; i < shown; i++){
-    const d = i * band, w = (i + 1 > shown ? (shown - i) : 1) * band;
-    ctx.moveTo(d, 0); ctx.lineTo(d + w, 0); ctx.lineTo(d + w - H, H); ctx.lineTo(d - H, H); ctx.closePath();
-  }
-  ctx.clip();
-  ctx.drawImage(img, 0, 0, W, H);
-  ctx.restore();
-  if(p < 1) raf = requestAnimationFrame(draw);
+let data, W, H, raf, t0, introIdx, lastLine, layerShown;
+const lines = [];
+const MAXL = 28;
+
+function pushLine(html){
+  lines.push(html);
+  if(lines.length > MAXL) lines.shift();
+  codeEl.innerHTML = lines.map((l,i)=> i===lines.length-1 ? '<div class="cur">'+(l||' ')+'</div>' : '<div>'+(l||' ')+'</div>').join('');
 }
-function play(){ cancelAnimationFrame(raf); start = 0; raf = requestAnimationFrame(draw); }
-img.onload = () => { cv.width = img.naturalWidth; cv.height = img.naturalHeight; play(); };
-document.getElementById('replay').onclick = play;
+
+const T_INTRO = 4500, T_DRAW = 17000, T_REVEAL = 4000;
+
+function px(x,y){ const i=(y*W+x)*4; return [data[i],data[i+1],data[i+2]]; }
+
+function frame(now){
+  if(!t0){ t0 = now; lastLine = now; }
+  const e = now - t0;
+
+  if(e < T_INTRO){
+    const want = Math.floor(e / T_INTRO * INTRO.length);
+    while(introIdx < want){ pushLine(INTRO[introIdx++]); }
+  } else if(e < T_INTRO + T_DRAW){
+    while(introIdx < INTRO.length) pushLine(INTRO[introIdx++]);
+    const p = (e - T_INTRO) / T_DRAW;              // 0..1
+    const layer = Math.min(7, Math.floor(p * 8));
+    if(layer !== layerShown){
+      layerShown = layer;
+      pushLine('<span class="c"># layer '+(layer+1)+'/8 · detail ↑</span>');
+    }
+    const size = 46 * Math.pow(1 - p, 1.6) + 2.2;   // coarse → fine
+    const count = Math.floor(150 + p * 900);
+    ctx.lineCap = 'round';
+    let sample;
+    for(let k=0;k<count;k++){
+      const x = Math.random()*W|0, y = Math.random()*H|0;
+      const [r,g,b] = px(x,y);
+      const a = -Math.PI/4 + (Math.random()-.5)*0.6;
+      const len = size * (1.6 + Math.random()*1.6);
+      ctx.strokeStyle = `rgba(${r},${g},${b},${0.55 + p*0.35})`;
+      ctx.lineWidth = Math.max(1, size*0.45);
+      ctx.beginPath();
+      ctx.moveTo(x - Math.cos(a)*len/2, y - Math.sin(a)*len/2);
+      ctx.lineTo(x + Math.cos(a)*len/2, y + Math.sin(a)*len/2);
+      ctx.stroke();
+      if(k===0) sample = [x,y,r,g,b];
+    }
+    if(now - lastLine > 55){
+      lastLine = now;
+      const [x,y,r,g,b] = sample;
+      pushLine(`pen.stroke(<span class="n">${x}</span>,<span class="n">${y}</span>, w=<span class="n">${size|0}</span>, rgb=(<span class="n">${r}</span>,<span class="n">${g}</span>,<span class="n">${b}</span>))`);
+    }
+  } else {
+    const p = Math.min(1, (e - T_INTRO - T_DRAW) / T_REVEAL);
+    if(codeEl.style.opacity !== '0'){
+      pushLine('canvas.save(<span class="s">"amar_lokkhi.png"</span>)  <span class="c"># ❤️</span>');
+      codeEl.style.opacity = '0';
+      love.style.opacity = '1';
+    }
+    ctx.globalAlpha = 0.06 + p*0.1;
+    ctx.drawImage(img, 0, 0, W, H);
+    ctx.globalAlpha = 1;
+    if(p >= 1){ ctx.drawImage(img, 0, 0, W, H); return; }
+  }
+  raf = requestAnimationFrame(frame);
+}
+
+function play(){
+  cancelAnimationFrame(raf);
+  t0 = 0; introIdx = 0; layerShown = -1; lines.length = 0;
+  ctx.fillStyle = PAPER; ctx.fillRect(0,0,W,H);
+  codeEl.style.opacity = '1'; love.style.opacity = '0';
+  raf = requestAnimationFrame(frame);
+}
+
+img.onload = () => {
+  W = cv.width = img.naturalWidth; H = cv.height = img.naturalHeight;
+  const off = document.createElement('canvas'); off.width = W; off.height = H;
+  const oc = off.getContext('2d'); oc.drawImage(img, 0, 0);
+  data = oc.getImageData(0, 0, W, H).data;
+  play();
+};
+cv.parentElement.addEventListener('click', play);   // tap the portrait to watch it again
 </script>
 </body>
 </html>
